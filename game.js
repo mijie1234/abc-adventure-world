@@ -22,7 +22,7 @@ const buf=n=>BUF[n]??=new Promise((ok,no)=>{if(!AU[n])return no();const b=atob(A
 async function start(n,k,lp=false){try{const b=await buf(n),s=AC.createBufferSource();s.buffer=b;s.loop=lp;s.connect(GN[k]);s.start();return s}catch{return null}}
 const loop=(n,k)=>start(n,k,true);
 function sfx(n){if(AC&&P.sfx)start('sfx_'+n,'sfx')}
-function vol(){if(!AC)return;GN.mus.gain.value=P.mus*.4;GN.amb.gain.value=P.sfx*.3;GN.sfx.gain.value=P.sfx*.8;GN.voc.gain.value=P.voc*1.25}
+function vol(){if(!AC)return;GN.mus.gain.value=P.mus*.4;GN.amb.gain.value=P.sfx*.3;GN.sfx.gain.value=P.sfx*.8;GN.voc.gain.value=P.voc*1.05}
 // Suara: fail rakaman melalui Web Audio sahaja. speechSynthesis iOS kerap senyap apabila Web Audio aktif.
 // item: [bahasa, teks, nama fail]. Muzik diperlahankan semasa bercakap.
 const duck=on=>{if(AC)GN.mus.gain.setTargetAtTime(P.mus*(on?.1:.4),AC.currentTime,.12)};
