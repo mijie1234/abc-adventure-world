@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ABC Adventure">
+<title>ABC Adventure World</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png"><meta name="theme-color" content="#2a9be0"><meta name="robots" content="noindex">
+<style>@font-face{font-family:"Baloo 2";font-weight:600;src:url(vendor/baloo-2-latin-600-normal.woff2)}@font-face{font-family:"Baloo 2";font-weight:800;src:url(vendor/baloo-2-latin-800-normal.woff2)}</style>
+<style>
+:root{--ink:#133c5e;--paper:#fff7e2;--sun:#ffc531;--coral:#ff6b4a;--sea:#1c84cf;--leaf:#3f9f3c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fd3f2;color:var(--ink);font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+img{-webkit-user-drag:none;pointer-events:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}h1,h2{font-weight:800;line-height:1}
+button{font:inherit;color:#fff;border:0;cursor:pointer;min-height:48px;border-radius:18px;background:var(--sea);padding:8px 18px;box-shadow:0 5px 0 #0c4f80;font-weight:800}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #0c4f80}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.sun{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #cf8a00}
+button.on{background:var(--leaf);box-shadow:0 5px 0 #246b22}
+svg.i{width:30px;height:30px;vertical-align:middle;flex:none}.sun svg.i{filter:brightness(.25)}
+.rd{width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center}
+#ui>section{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) calc(16px + var(--l));pointer-events:none}
+#ui>section>*{pointer-events:auto}
+.panel{background:var(--paper);border-radius:28px;padding:20px;max-width:720px;width:100%;max-height:100%;overflow:auto;touch-action:pan-y;box-shadow:0 10px 0 #0002;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.veil{background:#0f3c5a80}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Dunia permainan 3D"></canvas>
+<div id="ui"></div>
+<style>
+.logo{text-align:center;color:#fff;font-weight:800;line-height:.86;font-size:clamp(46px,min(13vw,17vh),104px);text-shadow:0 5px 0 #12507e,0 9px 18px #0005}
+.logo b{display:block}.logo b span:nth-child(1){color:#ff6b4a}.logo b span:nth-child(2){color:#ffc531}.logo b span:nth-child(3){color:#6fd14f}.logo small{font-size:.5em;font-weight:800}
+.big{font-size:25px;padding:12px 38px;display:flex;gap:10px;align-items:center}
+#hud{position:fixed;inset:var(--t) var(--r) var(--b) var(--l);z-index:3;pointer-events:none}#hud>*{position:absolute;pointer-events:auto}
+#obj{top:12px;left:50%;transform:translateX(-50%);background:var(--paper);border-radius:20px;padding:6px 14px 6px 6px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 156px);line-height:1.15;box-shadow:0 4px 0 #0002}
+#obj img{width:46px;height:46px}
+#tl{left:12px;top:12px}#tr{right:12px;top:12px}#bag{left:12px;bottom:18px;display:flex;gap:6px;background:#0f3c5a99;border-radius:20px;padding:7px}
+#bag b{width:40px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:27px;font-weight:800;background:#ffffff30;color:#ffffff90}#bag b.on{background:var(--sun);color:var(--ink)}
+#st{right:12px;top:80px;color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;gap:4px;text-shadow:0 2px 4px #0008}
+#act{right:18px;bottom:22px;font-size:24px;padding:14px 26px;display:flex;gap:8px;align-items:center;animation:pop 1s infinite alternate}
+@keyframes pop{to{transform:scale(1.07)}}
+#cap{left:50%;bottom:92px;transform:translateX(-50%);background:#0f3c5ad9;color:#fff;border-radius:14px;padding:7px 16px;max-width:calc(100% - 32px);width:max-content;text-align:center}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.w{border-radius:22px;padding:14px;color:#fff;min-height:104px;text-align:left;display:grid;align-content:space-between;box-shadow:inset 0 -8px 0 #0002;width:100%}.w[disabled]{opacity:.55}.w b{font-size:19px;line-height:1.1;font-weight:800}
+.az{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}.az button{padding:0;min-height:58px;font-size:29px;background:#e4dbc0;color:#a99b76;box-shadow:none}.az button.on{background:var(--sun);color:var(--ink)}
+.disc{background:var(--paper);border-radius:28px;padding:16px 22px;display:grid;gap:8px;justify-items:center;text-align:center;box-shadow:0 8px 0 #0002}
+.disc .L{font-size:clamp(76px,20vh,130px);font-weight:800;line-height:.8;color:var(--coral)}.disc .W{font-size:26px;font-weight:800;line-height:1.15}
+.disc .W small{display:block;color:var(--sea);font-size:1em}
+#ui>section.side{justify-content:flex-end}@media(min-aspect-ratio:1/1){#ui>section.side{align-items:flex-end;justify-content:center;padding-right:5vw}}
+#ui>section.main{justify-content:flex-start}#ui>section.main>.big{margin-top:auto}@media(min-width:760px){.worlds{grid-template-columns:repeat(3,1fr)}.w{min-height:88px}}
+@media(max-height:480px){.logo{font-size:58px}.main button{padding:4px 14px}}
+label.s{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px}input[type=range]{width:100%;height:44px;accent-color:var(--leaf);touch-action:auto}
+.mt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mt button{padding:4px;aspect-ratio:1;font-size:min(48px,11vw);display:grid;place-items:center}.mt img{width:100%;max-width:90px}.mt .sel{background:var(--sun);color:var(--ink)}.mt .ok{background:var(--leaf);opacity:.55}
+#tc{width:min(66vh,100%,420px);aspect-ratio:1;margin:auto;background:#fff;border-radius:24px;touch-action:none;display:block}
+table{border-collapse:collapse;width:100%}td{padding:8px 4px;border-bottom:2px solid #eadfbd}td:last-child{text-align:right;font-weight:800}
+#load{position:fixed;inset:0;z-index:9;background:#2a9be0;display:grid;place-content:center;justify-items:center;gap:20px;color:#fff}
+</style>
+<div id="load"><div class="logo"><b><span>A</span><span>B</span><span>C</span></b><small>Adventure World</small></div><p id="lm">Memuatkan…</p><div style="width:min(300px,70vw);height:14px;border-radius:9px;background:#ffffff55;overflow:hidden"><div id="lb" style="height:100%;width:4%;background:#ffc531;border-radius:9px"></div></div></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script>addEventListener('error',e=>{const m=document.getElementById('lm');if(m&&!/IMG|LINK/.test(e.target?.tagName||''))m.textContent='Gagal dimuatkan. Muat semula halaman.'},true)</script>
+<script type="module" src="game.js"></script>
+<style>#inst{position:fixed;left:50%;top:calc(10px + var(--t));transform:translateX(-50%);z-index:8;width:min(430px,calc(100% - 24px));background:var(--paper);border-radius:20px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;box-shadow:0 6px 0 #0002}#inst p{line-height:1.3}</style>
+<div id="inst" hidden><p></p><button id="ix">Tutup</button></div>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+{const app=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone,b=document.getElementById('inst'),p=b.querySelector('p'),x=document.getElementById('ix'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+x.onclick=()=>b.hidden=true;
+if(!app&&ios){p.textContent='Pasang: tekan butang Kongsi di Safari, kemudian pilih Add to Home Screen.';b.hidden=false}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p.textContent='Pasang ABC Adventure pada telefon ini?';x.textContent='Pasang';b.hidden=false;x.onclick=()=>{b.hidden=true;e.prompt()}})}
+</script>
+</body></html>
