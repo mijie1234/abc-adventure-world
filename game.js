@@ -17,16 +17,17 @@ const t=k=>UI[k][P.lang],line=k=>LINES[k][P.lang],cur=()=>[...ABCD].find(l=>!P.l
 /* ---------- Bunyi (Web Audio: Safari iOS mengabaikan audio.volume) ---------- */
 const AU={},BUF={};try{for(const a of await(await fetch('audio.json')).json())AU[a.n]=a.d}catch{}
 let AC,GN={},vq=[],va=null,vt=0;
-function audioOn(){if(!AC){const C=self.AudioContext||self.webkitAudioContext;if(!C)return;AC=new C();try{navigator.audioSession.type='playback'}catch{}for(const k of['mus','amb','sfx','voc']){GN[k]=AC.createGain();GN[k].connect(AC.destination)}vol();loop('music_village','mus');loop('ambient_village','amb')}if(AC.state!='running')AC.resume?.()}
+function audioOn(){if(!AC){const C=self.AudioContext||self.webkitAudioContext;if(!C)return;AC=new C();try{navigator.audioSession.type='playback'}catch{}for(const k of['mus','amb','sfx','voc']){GN[k]=AC.createGain();GN[k].connect(AC.destination)}{const c=AC.createDynamicsCompressor();GN.voc.disconnect();GN.voc.connect(c).connect(AC.destination)}for(const n in AU)if(/^(ms|en|letter)_/.test(n))buf(n).catch(()=>{});vol();loop('music_village','mus');loop('ambient_village','amb')}if(AC.state!='running')AC.resume?.()}
 const buf=n=>BUF[n]??=new Promise((ok,no)=>{if(!AU[n])return no();const b=atob(AU[n]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);AC.decodeAudioData(u.buffer,ok,no)});
 async function start(n,k,lp=false){try{const b=await buf(n),s=AC.createBufferSource();s.buffer=b;s.loop=lp;s.connect(GN[k]);s.start();return s}catch{return null}}
 const loop=(n,k)=>start(n,k,true);
 function sfx(n){if(AC&&P.sfx)start('sfx_'+n,'sfx')}
-function vol(){if(!AC)return;GN.mus.gain.value=P.mus*.4;GN.amb.gain.value=P.sfx*.3;GN.sfx.gain.value=P.sfx*.8;GN.voc.gain.value=P.voc}
-const voiceFor=l=>{try{const v=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l));return v.find(v=>/enhanced|premium|natural/i.test(v.name))||v[0]}catch{}};self.speechSynthesis?.getVoices();
-// item: [bahasa, teks, fail sandaran]
-function speak(items){vt++;try{speechSynthesis.cancel()}catch{}if(va){va.onended=null;try{va.stop()}catch{}va=null}vq=P.voc?[...items]:[];nextV(vt)}
-async function nextV(id){if(id!=vt)return;const q=vq.shift();if(!q)return;const v=voiceFor(q[0]);if(v){const u=new SpeechSynthesisUtterance(q[1]);self.__u=u;u.voice=v;u.lang=v.lang;u.rate=.85;u.pitch=1.1;u.volume=P.voc;u.onend=()=>nextV(id);speechSynthesis.speak(u)}else if(AC){const s=await start(q[2],'voc');if(id!=vt){try{s?.stop()}catch{}return}va=s;if(s)s.onended=()=>nextV(id);else nextV(id)}}
+function vol(){if(!AC)return;GN.mus.gain.value=P.mus*.4;GN.amb.gain.value=P.sfx*.3;GN.sfx.gain.value=P.sfx*.8;GN.voc.gain.value=P.voc*1.25}
+// Suara: fail rakaman melalui Web Audio sahaja. speechSynthesis iOS kerap senyap apabila Web Audio aktif.
+// item: [bahasa, teks, nama fail]. Muzik diperlahankan semasa bercakap.
+const duck=on=>{if(AC)GN.mus.gain.setTargetAtTime(P.mus*(on?.1:.4),AC.currentTime,.12)};
+function speak(items){vt++;if(va){va.onended=null;try{va.stop()}catch{}va=null}vq=P.voc?[...items]:[];if(vq.length&&AC)nextV(vt);else duck(false)}
+async function nextV(id){if(id!=vt)return;const q=vq.shift();if(!q){duck(false);return}duck(true);const s=await start(q[2],'voc');if(id!=vt){try{s?.stop()}catch{}return}va=s;if(s)s.onended=()=>setTimeout(()=>nextV(id),220);else nextV(id)}
 const LG=['en','ms'],say=k=>{speak([[LG[P.lang],line(k),LG[P.lang]+'_'+k]])};
 const sayLetter=l=>speak([['en',l,'letter_'+l],...(P.lang?[1,0]:[0,1]).map(i=>[LG[i],WORDS[l][i],LG[i]+'_word_'+l])]);
 
@@ -160,7 +161,7 @@ function trace(l){G.mode='card';say('trace');const all=P.letters;show(`<div clas
 /* ---------- Mula ---------- */
 function size(){R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?58:46;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 if(P.letters.length==4)br=1;grid();G.grid=br>=1;look();document.documentElement.lang=LG[P.lang];nav.menu();G.snap=1;
-addEventListener('visibilitychange',()=>{if(document.hidden){save();AC?.suspend?.();self.speechSynthesis?.cancel()}else if(AC)AC.resume?.()});setInterval(save,15000);
+addEventListener('visibilitychange',()=>{if(document.hidden){save();AC?.suspend?.();speak([])}else if(AC)AC.resume?.()});setInterval(save,15000);
 await texReady;let last=0,acc=0,fr=0,stop=0,tune={last:0,pr:PR};R.setAnimationLoop(tm=>{if(stop)return;const raw=tm-last;last=tm;step(Math.min(.05,raw/1000||.016));R.render(S,cam);$('load')?.remove();if(raw<400){acc+=raw;if(++fr==90){const f=acc/90;if(tune&&f>21){if(tune.last&&f>tune.last*.9){PR=tune.pr;tune=null}else{tune={last:f,pr:PR};PR=Math.max(.9,PR*.84);if(PR==tune.pr)tune=null}size()}acc=fr=0}}});
-addEventListener('pointerdown',()=>{if(AC&&AC.state!='running')AC.resume?.()},true);document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
-self.abc={G,step,get P(){return P},tap,go,act,things,cam,info:R.info,pause(){stop=1},render(){R.render(S,cam);$('load')?.remove()}};
+for(const e of['touchend','click'])addEventListener(e,()=>audioOn(),true);document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
+self.abc={GN,get AC(){return AC},G,step,get P(){return P},tap,go,act,things,cam,info:R.info,pause(){stop=1},render(){R.render(S,cam);$('load')?.remove()}};
