@@ -17,12 +17,15 @@ export const META={
  stars:[[0,8],[-8,9],[-22,2],[9,8],[22,12],[-4,-9],[-21,-9],[5,-14],[21,-4],[0,-21],[-12,18],[12,18]],
  chests:[[-23.5,-3],[8,-20]],
  obstacles:[]};
-const paths=[[0,24,0,-28],[0,8,-17,9],[0,8,17,7],[0,-4,-13,-9],[0,-4,9,-6]];
+let EK=0;const PATH0=[[0,24,0,-28],[0,8,-17,9],[0,8,17,7],[0,-4,-13,-9],[0,-4,9,-6]];let paths=PATH0;
 const seg=(x,z,[a,b,c,d])=>{const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));return Math.hypot(x-a-u*t,z-b-v*t)};
 export const pathD=(x,z)=>Math.min(...paths.map(p=>seg(x,z,p)),Math.max(0,Math.hypot(x,z)-4.200));
-const ISL=[{x:0,z:0,r:29.5,n:2.6},{x:0,z:-51,r:10.500,n:1}];
-const edge=(s,a)=>s.r+(fbm(Math.cos(a)*2.4+30+s.z,Math.sin(a)*2.4+90)-.5)*2*s.n;
-export function height(x,z){const p=META.pond,d=Math.hypot(x-p[0],z-p[1]);return (fbm(x*.13+20,z*.13+70)-.4)*1.5*sm(pathD(x,z),1.6,6)*sm(d,p[2]+.5,p[2]+3)-1.3*(1-sm(d,p[2]-2,p[2]+.4))}
+const ISL0=[{x:0,z:0,r:29.5,n:2.6},{x:0,z:-51,r:10.500,n:1}];let ISL=ISL0;const META0={...META};
+/* Tukar susun atur sebelum membina dunia: height, land, pathD dan META ikut dunia semasa */
+export function applyLayout(L){const d=L||{};Object.assign(META,META0,d,{obstacles:[]});paths=d.paths||PATH0;EK=d.k||0;ISL=d.bridge===null?[ISL0[0]]:ISL0;seed=77+EK*13}
+
+const edge=(s,a)=>s.r+(fbm(Math.cos(a)*2.4+30+s.z+EK*9,Math.sin(a)*2.4+90)-.5)*2*s.n;
+export function height(x,z){const p=META.pond,d=Math.hypot(x-p[0],z-p[1]);return (fbm(x*.13+20+EK*17,z*.13+70)-.4)*1.5*sm(pathD(x,z),1.6,6)*sm(d,p[2]+.5,p[2]+3)-1.3*(1-sm(d,p[2]-2,p[2]+.4))}
 export function land(x,z){for(const s of ISL){const dx=x-s.x,dz=z-s.z;if(Math.hypot(dx,dz)<edge(s,Math.atan2(dz,dx))-1.3)return true}return false}
 
 /* Bahan */
@@ -93,7 +96,7 @@ function house(v,x,z,ry,roof,cat){const g=grp('h',v,x,0,z);g.rotation.y=ry;
  if(cat)for(const s of[-1,1]){put(g,cyl(.001,1,4),'Roof'+roof,s*1.15,5.05,0,[.75,1.300,.42],0,0,-s*.35)}
  ob(x,z,3)}
 const stoneG=k=>memo('stone'+k,()=>{const g=new T.SphereGeometry(1,20,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=.72+.6*fbm(x*1.5+k*7+20,y*1.5+z*1.700+20);p.setXYZ(i,x*n,y*n,z*n)}return weld(g,20,15)});
-export function village(){const root=grp('Village');const v=grp('Static',root);seed=77;
+export function village(){applyLayout(null);const root=grp('Village');const v=grp('Static',root);seed=77;
  const[g1,c1]=island(ISL[0],true),[g2,c2]=island(ISL[1],false),t1=new T.Mesh(g1,M.Terrain),t2=new T.Mesh(g2,M.Terrain);for(const c of[c1,c2])put(v,c,'Cliff');for(let i=0;i<7;i++){const f=new T.ConeGeometry(rr(60,130),rr(30,70),36,12,true),p=f.attributes.position,a=[2.2,2.700,3.3,3.900,4.300,.9,5.300][i],d=rr(330,430);for(let k=0;k<p.count;k++){const n=fbm(p.getX(k)*.035+i*20+100,p.getZ(k)*.035+100+p.getY(k)*.02)-.5;p.setXYZ(k,p.getX(k)*(1+n*.8),p.getY(k)+n*42,p.getZ(k)*(1+n*.8))}weld(f,36,13);put(v,f,'Far',Math.cos(a)*d,-8,Math.sin(a)*d)}t1.name='TerrainMain';t2.name='TerrainForest';for(const t of[t1,t2]){t.receiveShadow=true;t.castShadow=true;root.add(t)}
  // Gerbang kampung
  for(const s of[-1,1]){put(v,lathe('gate',[[.5,-.2],[.42,.3],[.34,1],[.34,3.3]]),'Wood',s*2.4,0,22);put(v,sph(),'Gold',s*2.4,3.5,22,.33);ob(s*2.4,22,.7)}
@@ -131,6 +134,7 @@ export function village(){const root=grp('Village');const v=grp('Static',root);s
  for(let i=0;i<15;i++){const a=i/15*6.283+.2,d=rr(150,210),w=rr(55,105),q=put(v,memo('cl',()=>new T.PlaneGeometry(1,1)),'Cloud',Math.cos(a)*d,rr(26,72),-10+Math.sin(a)*d,[w*(i%2?1:-1)*(i%2?1:-1),w*.8,1]);q.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a))}
  merge(v);bridge(root);return root}
 export function boxUV(g){const p=g.attributes.position,U=new Float32Array(p.count*2),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1).sub(a);c.fromBufferAttribute(p,i+2).sub(a);b.cross(c);const x=Math.abs(b.x),y=Math.abs(b.y),z=Math.abs(b.z);for(let k=0;k<3;k++){const q=i+k,X=p.getX(q),Y=p.getY(q),Z=p.getZ(q);U[q*2]=x>y&&x>z?Z:X;U[q*2+1]=y>=x&&y>=z?Z:Y}}g.setAttribute('uv',new T.BufferAttribute(U,2));return g}
+export {put,grp,sph,cyl,cap,box,tor,lathe,memo,tree,flower,mushroom,fence,house,island,merge,bridge,ob,rr,weld,stoneG,mat,tx,eyes,edge};export const isles=()=>ISL,reseed=k=>{seed=k};
 function merge(v){v.updateMatrixWorld(true);const by=new Map();v.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);const k=o.material,X=TX[k.name];if(!X)g.deleteAttribute('uv');else if(X.box)boxUV(g);(by.get(k)||by.set(k,[]).get(k)).push(g)});v.clear();for(const[k,gs]of by){gs.forEach(g=>g.deleteAttribute('color'));const o=new T.Mesh(mergeGeometries(gs.map(q=>q.index?q.toNonIndexed():q)),k);o.name='S_'+k.name;o.castShadow=!['Cloud','PondWater','Far'].includes(k.name);o.receiveShadow=true;v.add(o)}}
 export const deckY=t=>Math.sin(Math.PI*Math.min(1,Math.max(0,t)))*1.500+.12;
 function bridge(root){const b=grp('Bridge',root),{z0,z1,n}=META.bridge,L=(z0-z1)/n,cs=['Red','Orange','Yellow','Green','Blue','Purple'];for(let i=0;i<n;i++){const t=(i+.5)/n,p=grp('Plank'+String(i).padStart(2,'0'),b,0,deckY(t),z0-(i+.5)*L);p.rotation.x=Math.atan2(deckY((i+1)/n)-deckY(i/n),L);put(p,box(2.700,.24,L+.02,.09),'P'+cs[i%6],0,-.12);for(const s of[-1,1]){put(p,cap(.07,.7),'WoodDark',s*1.25,.4);put(p,cap(.035,L),'CKhaki',s*1.25,.8,0,1,Math.PI/2);put(p,cap(.022,L),'CKhaki',s*1.25,.45,0,1,Math.PI/2)}}}
@@ -161,6 +165,7 @@ export function kid(name){const a=name=='Alex',sk=a?'SkinA':'SkinB',hr=a?'HairA'
   for(let i=0;i<7;i++)put(h,lathe('side',[]),hr,(i-3)*.034,.06-Math.abs(i-3)*-.006,-.125-(3-Math.abs(i-3))*.008,[1,1.05,1],.06,0,(i-3)*.03);for(let i=0;i<5;i++)put(h,sph(10),'CYellow',.112+Math.cos(i*1.257)*.017,.3+Math.sin(i*1.257)*.017,.075,[.013,.013,.007],0,.95);put(h,sph(10),'COrange',.116,.3,.079,.009)}
  // aksesori ganjaran
  const c0=grp('Acc_Cap',h);put(c0,memo('capd',()=>new T.SphereGeometry(1,28,14,0,6.2832,0,1.5)),a?'Red':'Teal',0,.46,-.03,[.47,.4,.45],-.15);put(c0,cyl(1,1,28),a?'Red':'Teal',0,.53,.35,[.28,.03,.24],.12);put(c0,sph(10),'Yellow',0,.86,-.08,.045);
+ const c2=grp('Acc_Glasses',h,0,.2,.135);for(const s of[-1,1]){put(c2,tor(.042,.0065),'Pink',s*.0615,0,0,1,0,s*.16);put(c2,cap(.004,.13),'Pink',s*.128,.004,-.075,1,Math.PI/2,-s*.12)}put(c2,cap(.0045,.03),'Pink',0,.006,.006,1,0,0,Math.PI/2);
  const c1=grp('Acc_Crown',h,0,.315,-.012);c0.scale.setScalar(.365);c0.position.set(0,.068,-.004);c1.scale.setScalar(.42);c1.rotation.x=-.12;put(c1,memo('crn',()=>new T.CylinderGeometry(1.06,.95,1,28,1,true)),'Gold',0,.06,0,[.27,.16,.27]).material=M.Gold;put(c1,tor(.262,.025),'Gold',0,-.02,0,1,Math.PI/2);for(let i=0;i<7;i++){const q=i*.8976;put(c1,cyl(.001,1,12),'Gold',Math.sin(q)*.275,.2,Math.cos(q)*.275,[.06,.16,.03],0,q);put(c1,sph(10),i%2?'Red':'Blue',Math.sin(q)*.285,.07,Math.cos(q)*.285,.032)}
  for(const s of[-1,1]){const S=s<0?'L':'R',A=grp('Arm'+S,b,s*.158,1.035,0);put(A,sph(16),top,s*.012,-.012,0,[.058,.056,.056]);put(A,cyl(.86,1,14),top,s*.022,-.07,0,[.053,.12,.053],0,0,s*.06);put(A,cap(.036,.13),sk,s*.026,-.14,0);
   const F=grp('Fore'+S,A,s*.03,-.235,0);put(F,sph(12),sk,0,0,0,.036);put(F,cyl(1,.72,14),sk,0,-.095,0,[.035,.19,.035]);put(F,sph(14),sk,0,-.215,.002,[.021,.042,.034]);for(let i=0;i<4;i++)put(F,cap(.0085,.03),sk,-s*.003,-.264-(i==1||i==2?.006:0),.024-i*.016,1,0,0,-s*.12);put(F,cap(.0095,.024),sk,-s*.008,-.222,.038,1,-.55);
@@ -184,5 +189,5 @@ export const OBJ={
 /* Gabung bahagian badan ikut bahan supaya kurang draw call di telefon */
 export function bake(root){const gr=[];root.traverse(o=>{if(!o.isMesh)gr.push(o)});for(const g of gr){const by=new Map();for(const c of[...g.children])if(c.isMesh&&!c.name){c.updateMatrix();const q=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();q.applyMatrix4(c.matrix);q.deleteAttribute('color');if(TX[c.material.name]?.box)boxUV(q);(by.get(c.material)||by.set(c.material,[]).get(c.material)).push(q);g.remove(c)}for(const[m,l]of by){const o=new T.Mesh(mergeGeometries(l),m);o.castShadow=o.receiveShadow=true;g.add(o)}}return root}
 /* Tekstur (web). Unity memakai jadual TX yang sama melalui export.mjs */
-export function loadTextures(aniso=8,onp=()=>{}){const L=new T.TextureLoader(),C={},jobs=[];let done=0;const get=(f,srgb,r)=>{const k=f+srgb+r;if(C[k])return C[k];let ok;jobs.push(new Promise(q=>ok=q));const t=L.load('tex/'+f,()=>{onp(++done/jobs.length);ok()},undefined,()=>ok());t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...r);t.anisotropy=aniso;if(srgb)t.colorSpace=T.SRGBColorSpace;return C[k]=t};
- for(const[n,x]of Object.entries(TX)){const m=M[n];if(x.t){m.map=get(x.t+(x.cut||x.unlit?'.png':'.jpg'),true,x.r);if(x.cut||x.unlit||x.t=='terrain'||x.t=='blade')m.map.wrapS=m.map.wrapT=T.ClampToEdgeWrapping}if(x.n){m.normalMap=get(x.n+'_n.jpg',false,x.nr||x.r);m.normalScale.setScalar(x.s)}m.needsUpdate=true}return Promise.all(jobs)}
+export function loadTextures(aniso=8,onp=()=>{},skip=[]){const L=new T.TextureLoader(),C={},jobs=[];let done=0;const get=(f,srgb,r)=>{const k=f+srgb+r;if(C[k])return C[k];let ok;jobs.push(new Promise(q=>ok=q));const t=L.load('tex/'+f,()=>{onp(++done/jobs.length);ok()},undefined,()=>ok());t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...r);t.anisotropy=aniso;if(srgb)t.colorSpace=T.SRGBColorSpace;return C[k]=t};
+ for(const[n,x]of Object.entries(TX)){const m=M[n];if(x.t&&!skip.includes(x.t)){m.map=get(x.t+(x.cut||x.unlit?'.png':'.jpg'),true,x.r);if(x.cut||x.unlit||x.t=='terrain'||x.t=='blade')m.map.wrapS=m.map.wrapT=T.ClampToEdgeWrapping}if(x.n){m.normalMap=get(x.n+'_n.jpg',false,x.nr||x.r);m.normalScale.setScalar(x.s)}m.needsUpdate=true}return Promise.all(jobs)}
